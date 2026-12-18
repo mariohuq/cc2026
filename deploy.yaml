@@ -30,7 +30,7 @@
         groups: nodes
         ansible_ssh_user: ubuntu
         ansible_host: "{{ trfrm.outputs.servers.value.serverip }}"
-        ansible_ssh_private_key_file: ~/.ssh/hp
+        ansible_ssh_private_key_file: ~/.ssh/jenkins-mhq
         ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
 
     - name: Wait for SSH
