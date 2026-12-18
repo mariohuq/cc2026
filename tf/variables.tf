@@ -24,5 +24,5 @@ variable "key_pair" {
 
 variable "network_name" {
   type    = string
-  default = "students-net"
+  default = "student-net"
 }
