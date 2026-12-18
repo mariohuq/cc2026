@@ -79,4 +79,4 @@
           terraform:
             project_path: "{{ terraform_path }}"
             state: absent
-          delegate_to: localhost1
+          delegate_to: localhost
