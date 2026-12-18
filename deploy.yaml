@@ -1,0 +1,82 @@
+- name: Create server with Terraform
+  hosts: localhost
+  connection: local
+  vars:
+    terraform_rc_path: .terraformrc
+    terraform_path: ./tf
+  tasks:
+    - name: Prepare TF (set yandex mirror)
+      copy:
+        src: "{{ terraform_rc_path }}"
+        dest: ~/.terraformrc
+
+    - name: Run terraform
+      environment:
+        TF_VAR_app_cred_id: "{{ lookup('env', 'TF_VAR_app_cred_id') }}"
+        TF_VAR_app_cred_secret: "{{ lookup('env', 'TF_VAR_app_cred_secret') }}"
+      terraform:
+        project_path: "{{ terraform_path }}"
+        force_init: yes
+        state: present
+      register: trfrm
+
+    - name: Print Server IP
+      debug:
+        msg: "App will be available at http://{{ trfrm.outputs.servers.value.serverip }}"
+
+    - name: Add instance host
+      add_host:
+        name: app-server
+        groups: nodes
+        ansible_ssh_user: ubuntu
+        ansible_host: "{{ trfrm.outputs.servers.value.serverip }}"
+        ansible_ssh_private_key_file: ~/.ssh/hp
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+
+    - name: Wait for SSH
+      wait_for:
+        host: "{{ trfrm.outputs.servers.value.serverip }}"
+        port: 22
+        timeout: 300
+
+- name: Deploy Docker app
+  hosts: app-server
+  become: yes
+  vars:
+    app_dir: /opt/polytech-app
+    terraform_path: ./tf
+  tasks:
+    - block:
+        - name: Install Docker, Docker Compose and Git
+          apt:
+            update_cache: yes
+            name:
+              - docker.io
+              - docker-compose-v2
+              - git
+            state: present
+
+        - name: Ensure Docker is running
+          service:
+            name: docker
+            state: started
+            enabled: yes
+
+        - name: Clone or update app repository
+          git:
+            repo: "https://github.com/mariohuq/polytech-masters-app.git"
+            dest: "{{ app_dir }}"
+            version: main
+            force: yes
+
+        - name: Start services with Docker Compose
+          command: docker compose -f docker-compose.prod.yaml up -d --build
+          args:
+            chdir: "{{ app_dir }}"
+
+      rescue:
+        - name: Clean up resources in case of error
+          terraform:
+            project_path: "{{ terraform_path }}"
+            state: absent
+          delegate_to: localhost1
