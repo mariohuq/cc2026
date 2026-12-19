@@ -1,6 +1,6 @@
 # Постановка задачи
 
-Настроить деплой приложения polytech-masters-app в среде OpenStack, используя инструменты:
+Настроить деплой приложения [polytech-masters-app](https://github.com/mariohuq/polytech-masters-app.git) в среде OpenStack, используя инструменты:
 
 - Jenkins для запуска деплоя
 - Ansible для оркестрации процесса развертывания приложения
@@ -91,7 +91,9 @@ flowchart TB
 	ssh -i ~/.ssh/hp ubuntu@192.168.24.9
 	```
 
-2. Установите Java и Jenkins https://www.jenkins.io/doc/book/installing/linux/#debianubuntu
+2. Установите Java и Jenkins
+
+	Документация: https://www.jenkins.io/doc/book/installing/linux/#debianubuntu
 
 	Java:
 
@@ -122,7 +124,7 @@ flowchart TB
 	sudo systemctl status jenkins
 	```
 
-	Jenkins доступен по адресу [http://192.168.24.9:8080]
+	Jenkins доступен по адресу http://192.168.24.9:8080
 
 3. Разблокируйте Jenkins, следуя инструкции в интерфейсе, затем смените пароль
 
@@ -213,3 +215,9 @@ ssh-keygen -t ed25519 -f .ssh/jenkins-mhq -C jenkins-mhq
    "msg": "App will be available at http://<IP_ПРИЛОЖЕНИЯ>"
    ```
 6. Откройте `http://<IP_ПРИЛОЖЕНИЯ>` в браузере — загрузится веб-интерфейс приложения, готового к работе.
+
+# Заключение
+
+Спроектирован и построен пайплайн по развертыванию веб-приложения по нажатию кнопки в Jenkins.
+
+Следующий логический шаг - настроить Github CI, чтобы замкнуть цикл разработка-развертывание: при коммите в обозначенную ветку происходил деплой приложения.
